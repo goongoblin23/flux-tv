@@ -1,0 +1,14 @@
+name: IPTVCore tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.2.4-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test parsers and Xtream client
+        run: swift test
