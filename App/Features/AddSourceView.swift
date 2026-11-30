@@ -198,10 +198,10 @@ struct AddSourceView: View {
                     throw error
                 }
                 dismiss()
-            case .failure(let message):
+            case .failure(let failure):
                 store.remove(sourceID: id)
                 if kind == .xtream { KeychainStore.delete(account: KeychainStore.sourceAccount(id)) }
-                error = message
+                error = failure.message
             case .none:
                 store.remove(sourceID: id)
                 error = "The source could not be added."

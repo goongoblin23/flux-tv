@@ -302,7 +302,7 @@ final class PlayerModel {
         try? session.setActive(true)
         let asset = AVURLAsset(
             url: item.streamURL,
-            options: [AVURLAssetHTTPHeaderFieldsKey: ["User-Agent": userAgent]]
+            options: ["AVURLAssetHTTPHeaderFieldsKey": ["User-Agent": userAgent]]
         )
         let playerItem = AVPlayerItem(asset: asset)
         statusObservation = playerItem.observe(\.status, options: [.initial, .new]) { [weak self] playerItem, _ in

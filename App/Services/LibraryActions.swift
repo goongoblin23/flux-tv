@@ -45,8 +45,8 @@ enum LibraryActions {
                 source.lastError = nil
                 source.accountStatus = info.status
                 source.accountExpiration = info.expiration
-            case .failure(let message):
-                source.lastError = message
+            case .failure(let failure):
+                source.lastError = failure.message
             }
         }
         try? context.save()

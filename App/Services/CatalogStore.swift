@@ -2,13 +2,17 @@ import Foundation
 import IPTVCore
 import Observation
 
+struct SourceRefreshFailure: Error, Sendable {
+    let message: String
+}
+
 @MainActor
 @Observable
 final class CatalogStore {
     private(set) var snapshots: [SourceSnapshot] = []
     private(set) var isRefreshing = false
     private(set) var statusLine: String?
-    private(set) var lastError: String?
+    var lastError: String?
     private(set) var generation = 0
 
     private let disk: SnapshotStore
@@ -44,10 +48,10 @@ final class CatalogStore {
         return (cachedCatalog, cachedGuide)
     }
 
-    func refresh(_ requests: [SourceRequest]) async -> [UUID: Result<SourceRefreshInfo, String>] {
+    func refresh(_ requests: [SourceRequest]) async -> [UUID: Result<SourceRefreshInfo, SourceRefreshFailure>] {
         isRefreshing = true
         statusLine = requests.isEmpty ? nil : "Updating sources"
-        var results: [UUID: Result<SourceRefreshInfo, String>] = [:]
+        var results: [UUID: Result<SourceRefreshInfo, SourceRefreshFailure>] = [:]
         for request in requests {
             statusLine = "Updating \(request.name)"
             do {
@@ -55,7 +59,7 @@ final class CatalogStore {
                 upsert(snapshot)
                 results[request.id] = .success(info)
             } catch {
-                results[request.id] = .failure(error.localizedDescription)
+                results[request.id] = .failure(SourceRefreshFailure(message: error.localizedDescription))
                 lastError = "\(request.name): \(error.localizedDescription)"
             }
         }
