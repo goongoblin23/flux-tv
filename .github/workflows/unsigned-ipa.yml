@@ -27,8 +27,12 @@ jobs:
           set -euo pipefail
           XCODE="$(ls -d /Applications/Xcode_16*.app | sort -V | tail -n 1)"
           sudo xcode-select -s "${XCODE}/Contents/Developer"
-          xcodebuild -version
-          xcodebuild -version | grep -q '^Xcode 16'
+          VERSION_OUTPUT="$(xcodebuild -version)"
+          echo "${VERSION_OUTPUT}"
+          case "${VERSION_OUTPUT}" in
+            "Xcode 16"*) ;;
+            *) echo "Expected Xcode 16"; exit 1 ;;
+          esac
 
       - name: Install XcodeGen
         run: brew install xcodegen
